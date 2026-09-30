@@ -72,6 +72,39 @@ async function waitStatus(page, expected) {
         assert.equal(await variableLink.getAttribute('href'), `https://developer.mozilla.org/fr/docs/Web/XML/XSLT/Reference/Element/${name}`);
       }
 
+      await xsltEditor.fill(`<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+<xsl:template match="/">
+<xsl:variable name="count()"
+  select="concat(name(), 'count()', count(//item))"/>
+<out title="{normalize-space(' x ')}"/>
+</xsl:template>
+</xsl:stylesheet>`);
+      const hoverText = async (value, occurrence = 0) => {
+        const point = await page.locator('#xslt-editor .cm-content').evaluate((content, { value, occurrence }) => {
+          const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+          let node;
+          let seen = 0;
+          while ((node = walker.nextNode())) {
+            let offset = -1;
+            while ((offset = node.textContent.indexOf(value, offset + 1)) !== -1) {
+              if (seen++ !== occurrence) continue;
+              const range = document.createRange();
+              range.setStart(node, offset);
+              range.setEnd(node, offset + value.length);
+              const rect = range.getBoundingClientRect();
+              return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+            }
+          }
+          throw new Error(`Missing editor text: ${value} (${occurrence})`);
+        }, { value, occurrence });
+        await page.mouse.move(point.x, point.y);
+      };
+      for (const [name, occurrence] of [['name', 0], ['count', 2], ['normalize-space', 0]]) {
+        await hoverText(`${name}(`, occurrence);
+        await page.waitForFunction(slug => document.querySelector('.xslt-help-tooltip a')?.getAttribute('href')?.endsWith(`/Functions/${slug}`), name);
+        assert.equal(await variableLink.getAttribute('href'), `https://developer.mozilla.org/fr/docs/Web/XML/XPath/Reference/Functions/${name}`);
+      }
+
       await xmlEditor.fill('<root><item>A</item><item>B</item></root>');
       await page.locator('#xml-search').fill('item');
       assert.equal(await page.locator('#xml-search-status').textContent(), '1/4');
