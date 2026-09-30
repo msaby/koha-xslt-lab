@@ -103,18 +103,42 @@
         <div id="source-editors" class="editors">
           <div class="editor-card">
             <span class="editor-label">MARCXML UNIMARC</span>
+            <div class="editor-search" role="search" aria-label="Recherche dans le MARCXML">
+              <input id="xml-search" type="search" aria-label="Rechercher dans le MARCXML" placeholder="Rechercher…" autocomplete="off">
+              <button type="button" data-search-for="xml" data-search-step="-1" aria-label="Occurrence précédente dans le MARCXML">↑</button>
+              <button type="button" data-search-for="xml" data-search-step="1" aria-label="Occurrence suivante dans le MARCXML">↓</button>
+              <span id="xml-search-status" class="editor-search-status" role="status"></span>
+            </div>
             <div id="xml-editor" class="code-editor"></div>
           </div>
           <div id="xslt-editor-card" class="editor-card">
             <span class="editor-label">Feuille XSLT 1.0</span>
+            <div class="editor-search" role="search" aria-label="Recherche dans la XSLT">
+              <input id="xslt-search" type="search" aria-label="Rechercher dans la XSLT" placeholder="Rechercher…" autocomplete="off">
+              <button type="button" data-search-for="xslt" data-search-step="-1" aria-label="Occurrence précédente dans la XSLT">↑</button>
+              <button type="button" data-search-for="xslt" data-search-step="1" aria-label="Occurrence suivante dans la XSLT">↓</button>
+              <span id="xslt-search-status" class="editor-search-status" role="status"></span>
+            </div>
             <div id="xslt-editor" class="code-editor"></div>
           </div>
           <div id="koha-main-editor-card" class="editor-card" hidden>
             <span id="koha-main-editor-label" class="editor-label">XSLT principale</span>
+            <div class="editor-search" role="search" aria-label="Recherche dans la XSLT principale Koha">
+              <input id="koha-main-search" type="search" aria-label="Rechercher dans la XSLT principale Koha" placeholder="Rechercher…" autocomplete="off">
+              <button type="button" data-search-for="koha-main" data-search-step="-1" aria-label="Occurrence précédente dans la XSLT principale Koha">↑</button>
+              <button type="button" data-search-for="koha-main" data-search-step="1" aria-label="Occurrence suivante dans la XSLT principale Koha">↓</button>
+              <span id="koha-main-search-status" class="editor-search-status" role="status"></span>
+            </div>
             <div id="koha-main-editor" class="code-editor"></div>
           </div>
           <div id="koha-templates-editor-card" class="editor-card" hidden>
             <span id="koha-templates-editor-label" class="editor-label">XSLT des templates</span>
+            <div class="editor-search" role="search" aria-label="Recherche dans les templates Koha">
+              <input id="koha-templates-search" type="search" aria-label="Rechercher dans les templates Koha" placeholder="Rechercher…" autocomplete="off">
+              <button type="button" data-search-for="koha-templates" data-search-step="-1" aria-label="Occurrence précédente dans les templates Koha">↑</button>
+              <button type="button" data-search-for="koha-templates" data-search-step="1" aria-label="Occurrence suivante dans les templates Koha">↓</button>
+              <span id="koha-templates-search-status" class="editor-search-status" role="status"></span>
+            </div>
             <div id="koha-templates-editor" class="code-editor"></div>
           </div>
         </div>

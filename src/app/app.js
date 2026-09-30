@@ -6,10 +6,47 @@ import { transformKoha, cancelKohaTransformation } from "../transformer/koha-tra
 import { createKohaPreview } from "../preview/koha-preview.js";
 import { formatOutput } from "../preview/format-output.js";
 
-const xmlEditor = createXmlEditor("#xml-editor", "Éditeur MARCXML", () => runTransformation());
-const xsltEditor = createXmlEditor("#xslt-editor", "Éditeur XSLT", () => runTransformation());
-const kohaMainEditor = createXmlEditor("#koha-main-editor", "Éditeur XSLT principale Koha", () => runTransformation());
-const kohaTemplatesEditor = createXmlEditor("#koha-templates-editor", "Éditeur XSLT des templates Koha", () => runTransformation());
+const xmlEditor = createXmlEditor("#xml-editor", "Éditeur MARCXML", () => runTransformation(), () => refreshEditorSearch('xml'));
+const xsltEditor = createXmlEditor("#xslt-editor", "Éditeur XSLT", () => runTransformation(), () => refreshEditorSearch('xslt'));
+const kohaMainEditor = createXmlEditor("#koha-main-editor", "Éditeur XSLT principale Koha", () => runTransformation(), () => refreshEditorSearch('koha-main'));
+const kohaTemplatesEditor = createXmlEditor("#koha-templates-editor", "Éditeur XSLT des templates Koha", () => runTransformation(), () => refreshEditorSearch('koha-templates'));
+const editorSearches = new Map([
+  ['xml', xmlEditor], ['xslt', xsltEditor],
+  ['koha-main', kohaMainEditor], ['koha-templates', kohaTemplatesEditor],
+].map(([id, editor]) => [id, {
+  editor,
+  input: document.querySelector(`#${id}-search`),
+  status: document.querySelector(`#${id}-search-status`),
+  query: '', index: 0,
+}]));
+
+function refreshEditorSearch(id, { move = 0, select = false, reset = false } = {}) {
+  const search = editorSearches.get(id);
+  if (!search) return;
+  const query = search.input.value.toLocaleLowerCase();
+  if (reset || query !== search.query) search.index = 0;
+  search.query = query;
+  if (!query) { search.status.textContent = ''; return; }
+  const source = search.editor.value.toLocaleLowerCase();
+  const matches = [];
+  for (let at = source.indexOf(query); at !== -1; at = source.indexOf(query, at + query.length)) matches.push(at);
+  if (!matches.length) { search.status.textContent = '0 résultat'; return; }
+  search.index = (search.index + move + matches.length) % matches.length;
+  search.status.textContent = `${search.index + 1}/${matches.length}`;
+  if (select) search.editor.selectRange(matches[search.index], matches[search.index] + search.input.value.length);
+}
+
+for (const [id, search] of editorSearches) {
+  search.input.addEventListener('input', () => refreshEditorSearch(id, { select: true, reset: true }));
+  search.input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    refreshEditorSearch(id, { move: event.shiftKey ? -1 : 1, select: true });
+  });
+}
+for (const button of document.querySelectorAll('[data-search-for]')) {
+  button.addEventListener('click', () => refreshEditorSearch(button.dataset.searchFor, { move: Number(button.dataset.searchStep), select: true }));
+}
 const transformButton = document.querySelector("#transform-button");
 const preview = document.querySelector("#preview");
 const htmlOutput = document.querySelector("#html-output");

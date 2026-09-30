@@ -33,13 +33,14 @@ export function renderXmlOutput(element, source) {
 }
 
 // A small value-based interface keeps loading and validation independent of CodeMirror.
-export function createXmlEditor(selector, label, onTransform) {
+export function createXmlEditor(selector, label, onTransform, onChange = () => {}) {
   const extensions = [
     lineNumbers(), highlightActiveLineGutter(), highlightSpecialChars(),
     history(), drawSelection(), dropCursor(),
     xml({ autoCloseTags: false }),
     indentOnInput(), indentUnit.of("  "), bracketMatching(),
     syntaxHighlighting(xmlHighlighting), EditorView.lineWrapping,
+    EditorView.updateListener.of(update => { if (update.docChanged) queueMicrotask(onChange); }),
     EditorState.tabSize.of(2),
     EditorView.contentAttributes.of({
       "aria-label": label,
@@ -62,7 +63,11 @@ export function createXmlEditor(selector, label, onTransform) {
     set value(text) {
       // A loaded file starts a fresh undo history; typing and pasting keep normal undo.
       view.setState(EditorState.create({ doc: text, extensions }));
+      onChange();
     },
     focus() { view.focus(); },
+    selectRange(from, to) {
+      view.dispatch({ selection: { anchor: from, head: to }, scrollIntoView: true });
+    },
   };
 }

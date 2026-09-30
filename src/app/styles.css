@@ -66,7 +66,7 @@ h2 { margin-bottom: 0; font-size: 1.7rem; font-weight: 500; }
 .primary-button:disabled { opacity: .65; cursor: wait; }
 .primary-button span { display: block; margin-top: .2rem; font-size: .68rem; font-weight: 400; opacity: .8; }
 .editors { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.editors.is-koha { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.editors.is-koha { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto auto; row-gap: .5rem; }
 .koha-context-note { color: var(--muted); font: .85rem/1.5 ui-sans-serif, system-ui, sans-serif; }
 .sample-pickers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1rem; }
 .sample-picker { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; margin-bottom: 1rem; font: .85rem/1.4 ui-sans-serif, system-ui, sans-serif; }
@@ -84,7 +84,14 @@ h2 { margin-bottom: 0; font-size: 1.7rem; font-weight: 500; }
 .sample-option span { color: var(--muted); }
 .sample-option:hover, .sample-option:focus-visible, .sample-option[aria-current="true"] { background: #e5eee9; }
 .editor-card { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.editors.is-koha .editor-card { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
 .editor-label { color: var(--blue); font: 700 .75rem ui-sans-serif, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+.editor-search { display: flex; align-items: center; gap: .25rem; min-width: 0; font: .75rem ui-sans-serif, system-ui, sans-serif; }
+.editor-search input { flex: 1; min-width: 0; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 2px; background: var(--panel); color: var(--ink); font: inherit; }
+.editor-search input:focus-visible { outline: 3px solid rgba(35, 106, 120, .3); outline-offset: 2px; }
+.editor-search button { flex: none; border: 1px solid var(--line); border-radius: 2px; padding: .35rem .5rem; background: var(--panel); color: var(--blue); cursor: pointer; font: inherit; }
+.editor-search button:hover { background: #e5eee9; }
+.editor-search-status { flex: none; color: var(--muted); white-space: nowrap; }
 .code-editor { min-width: 0; }
 .code-editor .cm-editor { height: 31rem; min-height: 15rem; resize: vertical; overflow: hidden; border: 1px solid var(--line); border-radius: 2px; background: #fbfaf6; color: var(--ink); }
 .code-editor .cm-scroller { overflow: auto; font: .8rem/1.55 Consolas, "Courier New", monospace; }

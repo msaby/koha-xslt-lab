@@ -65,10 +65,18 @@ async function waitStatus(page, expected) {
       };
 
       await xmlEditor.fill('<root><item>A</item><item>B</item></root>');
+      await page.locator('#xml-search').fill('item');
+      assert.equal(await page.locator('#xml-search-status').textContent(), '1/4');
+      await page.locator('[data-search-for="xml"][data-search-step="-1"]').click();
+      assert.equal(await page.locator('#xml-search-status').textContent(), '4/4');
+      await page.locator('[data-search-for="xml"][data-search-step="1"]').click();
+      assert.equal(await page.locator('#xml-search-status').textContent(), '1/4');
       await xsltEditor.fill(`<?xml version="1.0"?>
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:template match="@*|node()"><xsl:copy><xsl:apply-templates select="@*|node()"/></xsl:copy></xsl:template>
 </xsl:stylesheet>`);
+      await page.locator('#xslt-search').fill('template');
+      assert.match(await page.locator('#xslt-search-status').textContent(), /^1\/\d+$/);
       let result = await runAndRead();
       assert.equal(result.status, 'Transformé', result.error);
       assert.match(result.html, /<root>/);
@@ -203,6 +211,10 @@ async function waitStatus(page, expected) {
       assert.equal(await page.locator('#koha-main-editor-card').isVisible(), true);
       assert.equal(await page.locator('#koha-templates-editor-card').isVisible(), true);
       assert.equal(await page.locator('#source-editors').evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length), 3);
+      const editorTops = await page.locator('#source-editors').evaluate(element =>
+        ['#xml-editor', '#koha-main-editor', '#koha-templates-editor'].map(selector =>
+          element.querySelector(selector).getBoundingClientRect().top));
+      assert.ok(Math.max(...editorTops) - Math.min(...editorTops) < 1, `Éditeurs Koha non alignés : ${editorTops}`);
       const mainEditor = page.getByRole('textbox', { name: 'Éditeur XSLT principale Koha', exact: true });
       const templatesEditor = page.getByRole('textbox', { name: 'Éditeur XSLT des templates Koha', exact: true });
       const styleRoot = 'content/koha/26.05.03/koha-tmpl/opac-tmpl/bootstrap/en/xslt/';
@@ -210,6 +222,10 @@ async function waitStatus(page, expected) {
       const templatesSource = await page.evaluate(async path => (await fetch(path)).text(), `${styleRoot}UNIMARCslimUtils.xsl`);
       assert.match(await mainEditor.innerText(), /xsl:stylesheet/);
       assert.match(await templatesEditor.innerText(), /xsl:stylesheet/);
+      await page.locator('#koha-main-search').fill('Main Author');
+      await page.locator('#koha-templates-search').fill('Publication:');
+      assert.match(await page.locator('#koha-main-search-status').textContent(), /^1\/\d+$/);
+      assert.match(await page.locator('#koha-templates-search-status').textContent(), /^1\/\d+$/);
       await mainEditor.fill(mainSource.replace('Main Author', 'Auteur test'));
       await templatesEditor.fill(templatesSource.replace('Publication: ', 'Édition test: '));
       await page.locator('#transform-button').click();
