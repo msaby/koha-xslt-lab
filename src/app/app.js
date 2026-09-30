@@ -325,7 +325,7 @@ async function enterMode(mode) {
   document.querySelector('#koha-main-editor-card').hidden = mode !== 'koha';
   document.querySelector('#koha-templates-editor-card').hidden = mode !== 'koha';
   document.querySelector('#source-editors').classList.toggle('is-koha', mode === 'koha');
-  document.querySelector('#workspace-mode-label').textContent = mode === 'koha' ? 'XSLT Koha' : mode === 'guided' ? 'Parcours guidé' : 'Laboratoire libre';
+  document.querySelector('#editor-title').textContent = `Sources (${mode === 'koha' ? 'XSLT Koha' : mode === 'guided' ? 'parcours guidé' : 'utilisation libre'})`;
   updateModeButtons(mode);
   if (mode === 'koha') {
     if (kohaLoadedStyleId !== kohaStyleSelect.value && !await loadKohaStyles(kohaStyleSelect.value)) return;
