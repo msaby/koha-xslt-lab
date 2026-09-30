@@ -8,6 +8,8 @@ import { formatOutput } from "../preview/format-output.js";
 
 const xmlEditor = createXmlEditor("#xml-editor", "Éditeur MARCXML", () => runTransformation());
 const xsltEditor = createXmlEditor("#xslt-editor", "Éditeur XSLT", () => runTransformation());
+const kohaMainEditor = createXmlEditor("#koha-main-editor", "Éditeur XSLT principale Koha", () => runTransformation());
+const kohaTemplatesEditor = createXmlEditor("#koha-templates-editor", "Éditeur XSLT des templates Koha", () => runTransformation());
 const transformButton = document.querySelector("#transform-button");
 const preview = document.querySelector("#preview");
 const htmlOutput = document.querySelector("#html-output");
@@ -79,6 +81,8 @@ let transformationVersion = 0;
 let regularXmlState = null;
 let kohaXmlState = { value: '', loadedSource: '', loadedFilename: '' };
 let kohaInitialized = false;
+let kohaLoadedStyleId = null;
+let kohaStyleLoadVersion = 0;
 let currentExercise = null;
 let latestHtml = "";
 let guidedModeInitialized = false;
@@ -266,6 +270,29 @@ function invalidateTransformation() {
   runStatus.className = 'run-status';
 }
 
+async function loadKohaStyles(styleId) {
+  const style = kohaStyles.find(candidate => candidate.id === styleId);
+  if (!style) throw new Error('Transformation Koha inconnue.');
+  const loadVersion = ++kohaStyleLoadVersion;
+  const requestedModeVersion = modeVersion;
+  const mainUrl = new URL(style.path, document.baseURI);
+  const templatesUrl = new URL('UNIMARCslimUtils.xsl', mainUrl);
+  const [mainResponse, templatesResponse] = await Promise.all([
+    fetch(style.path),
+    fetch(style.path.replace(/[^/]+$/, 'UNIMARCslimUtils.xsl')),
+  ]);
+  if (!mainResponse.ok || !templatesResponse.ok) throw new Error('Impossible de charger les feuilles XSLT Koha.');
+  const [mainSource, templatesSource] = await Promise.all([mainResponse.text(), templatesResponse.text()]);
+  if (loadVersion !== kohaStyleLoadVersion || requestedModeVersion !== modeVersion || currentMode !== 'koha') return false;
+  kohaMainEditor.value = mainSource;
+  kohaTemplatesEditor.value = templatesSource;
+  document.querySelector('#koha-main-editor-label').textContent = `XSLT principale · ${mainUrl.pathname.split('/').pop()}`;
+  document.querySelector('#koha-templates-editor-label').textContent = `Templates · ${templatesUrl.pathname.split('/').pop()}`;
+  kohaLoadedStyleId = styleId;
+  invalidateTransformation();
+  return true;
+}
+
 async function enterMode(mode) {
   modeVersion += 1;
   const snapshot = () => ({ value: xmlEditor.value, loadedSource: xmlExample.loadedSource, loadedFilename: xmlExample.loadedFilename });
@@ -295,10 +322,14 @@ async function enterMode(mode) {
   document.querySelector('#koha-style-picker').hidden = mode !== 'koha';
   document.querySelector('#koha-context-note').hidden = mode !== 'koha';
   document.querySelector('#xslt-editor-card').hidden = mode === 'koha';
+  document.querySelector('#koha-main-editor-card').hidden = mode !== 'koha';
+  document.querySelector('#koha-templates-editor-card').hidden = mode !== 'koha';
   document.querySelector('#source-editors').classList.toggle('is-koha', mode === 'koha');
   document.querySelector('#workspace-mode-label').textContent = mode === 'koha' ? 'XSLT Koha' : mode === 'guided' ? 'Parcours guidé' : 'Laboratoire libre';
   updateModeButtons(mode);
   if (mode === 'koha') {
+    if (kohaLoadedStyleId !== kohaStyleSelect.value && !await loadKohaStyles(kohaStyleSelect.value)) return;
+    if (enteredModeVersion !== modeVersion) return;
     if (!xmlExample.catalogLoaded) await loadSampleCatalog(xmlExample);
     if (enteredModeVersion !== modeVersion || !xmlExample.catalogLoaded) return;
     if (!kohaInitialized) {
@@ -429,6 +460,7 @@ function validateExercise() {
 }
 
 async function runTransformation() {
+  if (currentMode === 'koha' && kohaLoadedStyleId !== kohaStyleSelect.value) return;
   const version = ++transformationVersion;
   const requestedMode = currentMode;
   const requestedStyle = kohaStyleSelect.value;
@@ -441,7 +473,7 @@ async function runTransformation() {
   runStatus.textContent = "Transformation...";
   try {
     const html = requestedMode === 'koha'
-      ? await transformKoha(xmlEditor.value, requestedStyle)
+      ? await transformKoha(xmlEditor.value, requestedStyle, kohaMainEditor.value, kohaTemplatesEditor.value)
       : await transformSources(xmlEditor.value, xsltEditor.value, { stylesheetUrl });
     if (version !== transformationVersion) return;
     const previewDocument = requestedMode === 'koha' ? await createKohaPreview(html, requestedStyle) : undefined;
@@ -498,10 +530,17 @@ freeModeButton.addEventListener("click", () => enterMode("free").catch(setError)
 guidedModeButton.addEventListener("click", () => enterMode("guided").catch(setError));
 document.querySelector('#choose-koha-mode').addEventListener('click', () => enterMode('koha').catch(setError));
 kohaModeButton.addEventListener('click', () => enterMode('koha').catch(setError));
-kohaStyleSelect.addEventListener('change', () => {
+kohaStyleSelect.addEventListener('change', async () => {
   if (currentMode === 'koha') {
+    const requestedStyle = kohaStyleSelect.value;
+    const requestedModeVersion = modeVersion;
     invalidateTransformation();
-    runTransformation();
+    runStatus.textContent = 'Chargement des feuilles…';
+    try {
+      if (await loadKohaStyles(requestedStyle)) await runTransformation();
+    } catch (error) {
+      if (requestedModeVersion === modeVersion && requestedStyle === kohaStyleSelect.value) setError(error);
+    }
   }
 });
 validateExerciseButton.addEventListener("click", validateExercise);

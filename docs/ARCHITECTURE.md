@@ -28,7 +28,8 @@ de pages du polyfill. Les imports restent interprétés par libxslt, sans concat
   tous les usages XSLT ou une émulation complète de Koha.
 - Les trois modes utilisent un Worker interruptible (15 s), avec limites 2 Mio XML,
   2 Mio XSLT et 10 Mio sortie (vérifiée après calcul, pas mémoire totale).
-  Le mode Koha conserve des feuilles fixes non éditables.
+  Le mode Koha charge deux feuilles officielles par type de transformation, puis
+  utilise leurs contenus éditables avec les mêmes limites de ressources.
 - Le chargeur Koha autorise exactement les six URL des feuilles de référence,
   sans redirections ni identifiants de connexion ; les DOCTYPE des notices sont
   refusés. L'extension à des feuilles arbitraires nécessitera une nouvelle revue.

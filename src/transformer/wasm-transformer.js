@@ -23,6 +23,7 @@ export function cancelWasmTransformation(message = 'Transformation annulée.', c
 export function transformWithWasm({
   xml,
   stylesheet = '',
+  stylesheetOverrides = {},
   stylesheetUrl,
   params = {},
   policy,
@@ -43,6 +44,10 @@ export function transformWithWasm({
     rejectIfOversized(stylesheet, stylesheetLabel, stylesheetLimitBytes);
     if (rejectStylesheetDoctype) rejectDoctype(stylesheet, stylesheetLabel);
   }
+  for (const source of Object.values(stylesheetOverrides)) {
+    rejectIfOversized(source, stylesheetLabel, stylesheetLimitBytes);
+    if (rejectStylesheetDoctype) rejectDoctype(source, stylesheetLabel);
+  }
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./wasm-worker.js', import.meta.url), { type: 'module' });
     const finish = (error, content, mimeType) => {
@@ -59,6 +64,7 @@ export function transformWithWasm({
     worker.postMessage({
       xml,
       stylesheet,
+      stylesheetOverrides,
       stylesheetUrl,
       params,
       policy,

@@ -41,7 +41,7 @@ et laisse la XSLT des deux autres modes intacte.
 
 ### XSLT Koha
 
-Le mode **XSLT Koha** propose une notice MARCXML et un menu permettant de choisir une de ces 4 transformations : Détail OPAC, Liste OPAC, Détail interface pro et Liste interface pro. La XSLT n'est pas affichée ni modifiable. Le résultat utilise les onglets communs. Le mode garde ses choix et son XML indépendamment des sources des deux autres modes.
+Le mode **XSLT Koha** propose une notice MARCXML et un menu permettant de choisir une de ces 4 transformations : Détail OPAC, Liste OPAC, Détail interface pro et Liste interface pro. La feuille principale et la feuille de templates sont affichées dans deux éditeurs modifiables, à côté du MARCXML. Le résultat utilise les onglets communs. Le mode garde ses choix et ses sources indépendamment des sources des deux autres modes.
 
 Vue pédagogique du pipeline : `notice UNIMARC -> traitements Koha -> MARCXML transmis au XSLT -> HTML`. La V1 explique notamment `ExpandCodedFields` sans prétendre le simuler complètement.
 

@@ -11,8 +11,10 @@ le même adaptateur Worker + Wasm ; le mode Koha garde son périmètre de ressou
 
 Choisir une notice dans le même catalogue d'exemples que le mode libre, puis un
 type de transformation : **Détail OPAC**, **Liste OPAC**, **Détail interface pro**
-ou **Liste interface pro**. Le XML reste éditable et accepte le copier-coller.
-La XSLT n'est ni affichée ni modifiable dans ce mode.
+ou **Liste interface pro**. Le MARCXML, la XSLT principale et la feuille de
+templates sont affichés côte à côte et peuvent être modifiés dans les éditeurs.
+La transformation utilise les trois contenus affichés. Changer de type recharge
+les deux feuilles XSLT officielles correspondant au nouveau choix.
 
 Au premier accès, la première notice et Détail OPAC sont transformés. Changer
 le type relance la transformation. Charger une autre notice laisse le résultat
@@ -43,12 +45,13 @@ changement de mode ou nouvelle transformation. Délai maximal : 15 secondes ;
 entrée XML : 2 Mio ; sortie : 10 Mio. Ces limites ne sont pas un plafond de
 mémoire interne : la sortie est vérifiée après sa production.
 
-Le Worker ne charge que les quatre feuilles et leurs deux utilitaires, via une
+Le Worker utilise les deux sources XSLT éditées pour le type sélectionné. Les
+imports restent limités aux quatre feuilles et à leurs deux utilitaires, via une
 liste d'URL exactes sans redirection ni identifiants de connexion. Les DOCTYPE
 des notices sont refusés. L'aperçu est sandboxé sans scripts ; une CSP interdit
 les ressources externes et les formulaires. Les liens Koha ne reproduisent pas
 un site Koha opérationnel. Ce périmètre limité ne valide pas l'exécution future
-de feuilles XSLT arbitraires éditées par l'utilisateur.
+de feuilles XSLT arbitraires chargées depuis d'autres URL.
 
 Pour les modes libre/guidé, le même Worker Wasm est utilisé avec une politique
 explicite : dépendances XSLT uniquement (`.xsl`/`.xslt`), même origine, sans
@@ -56,7 +59,7 @@ query/hash, sans redirection, sans credentials. Les DOCTYPE sont refusés pour
 XML et XSLT ; limites explicites : 2 Mio XML, 2 Mio XSLT, 10 Mio sortie, 15 s.
 
 `tests/koha.browser.cjs` teste les douze couples notice/transformation, la sortie
-colorée, la récupération après XML invalide et dépendance absente, le refus des
+colorée, la récupération après XML ou XSLT invalide, le refus des
 DOCTYPE et l'affichage mobile, à la racine et sous un sous-chemin local. Chromium
 est lancé avec XSLT natif désactivé. Les autres navigateurs restent à vérifier.
 

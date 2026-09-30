@@ -35,6 +35,8 @@ const server = http.createServer((req, res) => {
       };
       await waitResult();
       assert.equal(await page.locator('#xslt-editor-card').isVisible(), false);
+      assert.equal(await page.locator('#koha-main-editor-card').isVisible(), true);
+      assert.equal(await page.locator('#koha-templates-editor-card').isVisible(), true);
       assert.equal(await page.locator('#exercise-strip').isVisible(), false);
       assert.deepEqual(await page.locator('#koha-style-select option').allTextContents(), ['Détail OPAC', 'Liste OPAC', 'Détail interface pro', 'Liste interface pro']);
       const samples = JSON.parse(fs.readFileSync(path.join(root, 'content/samples/index.json')));
@@ -80,18 +82,20 @@ const server = http.createServer((req, res) => {
       await page.waitForFunction(() => document.querySelector('#run-status').textContent === 'Échec');
       assert.match(await page.locator('#errors-output').textContent(), /DOCTYPE/);
       await xml.fill(fs.readFileSync(path.join(root, 'content/samples', samples[0]), 'utf8'));
-      await page.context().route('**/UNIMARCslimUtils.xsl', route => route.fulfill({ status: 404, body: 'Missing dependency' }));
+      const templates = page.getByRole('textbox', { name: 'Éditeur XSLT des templates Koha', exact: true });
+      const validTemplates = await page.evaluate(async () => (await fetch('content/koha/26.05.03/koha-tmpl/intranet-tmpl/prog/en/xslt/UNIMARCslimUtils.xsl')).text());
+      await templates.fill('<xsl:stylesheet');
       await page.locator('#transform-button').click();
       await page.waitForFunction(() => document.querySelector('#run-status').textContent === 'Échec');
       assert.ok((await page.locator('#errors-output').textContent()).length > 0);
-      await page.context().unroute('**/UNIMARCslimUtils.xsl');
+      await templates.fill(validTemplates);
       await page.locator('#transform-button').click();
       await waitResult();
       await page.setViewportSize({ width: 390, height: 844 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       assert.deepEqual(errors, []);
       assert.deepEqual(external, []);
-      console.log(`OK ${prefix || '/'}: 12 Koha transformations, hidden XSLT, selections, highlighted output, error recovery, mobile, no native XSLT.`);
+      console.log(`OK ${prefix || '/'}: 12 Koha transformations, editable XSLT, selections, highlighted output, error recovery, mobile, no native XSLT.`);
       await page.close();
     }
   } finally { if (browser) await browser.close(); server.close(); }

@@ -8,7 +8,7 @@ Koha XSLT Lab propose trois façons d'apprendre :
 
 - une **utilisation libre**, pour expérimenter à partir d'exemples de documents XML (dont notices en MARCXML) et de feuilles XSLT, ou à partir de documents et feuilles de style fournies par l'utilisateur ;
 - un **parcours guidé**, avec des exercices progressifs, des indices et des solutions ;
-- un mode **XSLT Koha**, pour observer, sans les modifier, les feuilles XSLT officielles de Koha appliquées à des exemples de notices MARCXML, dans les vues OPAC et interface professionnelle.
+- un mode **XSLT Koha**, pour examiner et modifier localement les feuilles XSLT officielles de Koha appliquées à des exemples de notices MARCXML, dans les vues OPAC et interface professionnelle.
 
 Les trois modes utilisent le moteur WebAssembly officiel xslt-polyfill 1.0.30
 dans un Worker. L'[essai du moteur](spike/wasm/README.md) réussit les 42 contrôles
@@ -108,12 +108,13 @@ Chaque exercice affiche une consigne unique, puis le bouton « Valider le résul
 ## XSLT Koha
 
 Le troisième mode permet de choisir une notice puis Détail OPAC, Liste OPAC,
-Détail interface pro ou Liste interface pro. Les feuilles officielles Koha
-26.05.03 UNIMARC sont appliquées sans afficher leur code. Le XML reste éditable.
+Détail interface pro ou Liste interface pro. La feuille principale et la feuille
+de templates Koha 26.05.03 UNIMARC sont affichées dans deux éditeurs, à côté du
+MARCXML. Les trois sources sont modifiables et utilisées par la transformation.
 Les trois onglets de résultat sont les mêmes que dans les autres modes.
 
 La première notice et Détail OPAC sont utilisés au premier accès. Changer le
-type transforme automatiquement ; après chargement d'une notice, cliquer sur
+type recharge les deux feuilles XSLT et transforme automatiquement ; après chargement d'une notice, cliquer sur
 Transformer. Les choix et le XML Koha sont conservés séparément des sources des
 autres modes. L'aperçu ne reproduit pas tout le contexte ou l'habillage de Koha.
 Voir [le fonctionnement et les limites](docs/XSLT_KOHA.md).

@@ -9,7 +9,7 @@ function guardUrl(input, root) {
   throw new Error('URL de ressource invalide.');
 }
 
-function buildFetchGuard(policy, root) {
+function buildFetchGuard(policy, root, stylesheetOverrides = {}) {
   const originalFetch = self.fetch.bind(self);
   const allowed = new Set(policy.allowedUrls || []);
   const rootUrl = new URL(root);
@@ -28,6 +28,9 @@ function buildFetchGuard(policy, root) {
     } else {
       throw new Error('Politique de chargement inconnue.');
     }
+    if (Object.hasOwn(stylesheetOverrides, url.href)) {
+      return new Response(stylesheetOverrides[url.href], { headers: { 'Content-Type': 'application/xml' } });
+    }
     const response = await originalFetch(url.href, { credentials: 'omit', redirect: 'error', signal });
     if (!response.ok) throw new Error(`Ressource inaccessible : HTTP ${response.status}`);
     return response;
@@ -39,6 +42,7 @@ self.onmessage = async ({ data }) => {
   const {
     xml,
     stylesheet,
+    stylesheetOverrides = {},
     stylesheetUrl,
     params = {},
     policy,
@@ -52,7 +56,7 @@ self.onmessage = async ({ data }) => {
   let output = 0;
   const pointers = [];
   const originalFetch = self.fetch.bind(self);
-  self.fetch = buildFetchGuard(policy, root);
+  self.fetch = buildFetchGuard(policy, root, stylesheetOverrides);
   try {
     engine = await createXSLTTransformModule({
       print: message => diagnostics.push(message),
