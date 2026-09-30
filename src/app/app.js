@@ -7,9 +7,9 @@ import { createKohaPreview } from "../preview/koha-preview.js";
 import { formatOutput } from "../preview/format-output.js";
 
 const xmlEditor = createXmlEditor("#xml-editor", "Éditeur MARCXML", () => runTransformation(), () => refreshEditorSearch('xml'));
-const xsltEditor = createXmlEditor("#xslt-editor", "Éditeur XSLT", () => runTransformation(), () => refreshEditorSearch('xslt'));
-const kohaMainEditor = createXmlEditor("#koha-main-editor", "Éditeur XSLT principale Koha", () => runTransformation(), () => refreshEditorSearch('koha-main'));
-const kohaTemplatesEditor = createXmlEditor("#koha-templates-editor", "Éditeur XSLT des templates Koha", () => runTransformation(), () => refreshEditorSearch('koha-templates'));
+const xsltEditor = createXmlEditor("#xslt-editor", "Éditeur XSLT", () => runTransformation(), () => refreshEditorSearch('xslt'), true);
+const kohaMainEditor = createXmlEditor("#koha-main-editor", "Éditeur XSLT principale Koha", () => runTransformation(), () => refreshEditorSearch('koha-main'), true);
+const kohaTemplatesEditor = createXmlEditor("#koha-templates-editor", "Éditeur XSLT des templates Koha", () => runTransformation(), () => refreshEditorSearch('koha-templates'), true);
 const editorSearches = new Map([
   ['xml', xmlEditor], ['xslt', xsltEditor],
   ['koha-main', kohaMainEditor], ['koha-templates', kohaTemplatesEditor],

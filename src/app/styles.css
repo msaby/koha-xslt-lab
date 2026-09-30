@@ -100,6 +100,8 @@ h2 { margin-bottom: 0; font-size: 1.7rem; font-weight: 500; }
 .code-editor .cm-gutters { border-right: 1px solid var(--line); background: #f0eee7; color: #64717c; }
 .code-editor .cm-activeLineGutter { background: #e5eee9; color: var(--ink); }
 .code-editor .cm-editor.cm-focused { outline: 3px solid rgba(35, 106, 120, .3); outline-offset: 2px; }
+.xslt-help-tooltip { display: flex; flex-direction: column; gap: .35rem; max-width: 18rem; padding: .65rem .8rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: .8rem/1.4 ui-sans-serif, system-ui, sans-serif; }
+.xslt-help-tooltip a { color: var(--blue); }
 .syntax-tag { color: #205c8c; }
 .syntax-attribute { color: #7b3c91; }
 .syntax-value { color: #875020; }

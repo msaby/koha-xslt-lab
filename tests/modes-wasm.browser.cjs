@@ -64,6 +64,14 @@ async function waitStatus(page, expected) {
         };
       };
 
+      await xsltEditor.fill('<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><xsl:variable name="test" select="1"/><xsl:with-param name="test"/></xsl:template></xsl:stylesheet>');
+      const variableLink = page.locator('.xslt-help-tooltip a');
+      for (const name of ['variable', 'template', 'with-param']) {
+        await page.locator('#xslt-editor .syntax-tag').filter({ hasText: `xsl:${name}` }).first().hover();
+        await page.waitForFunction(slug => document.querySelector('.xslt-help-tooltip a')?.getAttribute('href')?.endsWith(`/Element/${slug}`), name);
+        assert.equal(await variableLink.getAttribute('href'), `https://developer.mozilla.org/fr/docs/Web/XML/XSLT/Reference/Element/${name}`);
+      }
+
       await xmlEditor.fill('<root><item>A</item><item>B</item></root>');
       await page.locator('#xml-search').fill('item');
       assert.equal(await page.locator('#xml-search-status').textContent(), '1/4');
@@ -210,6 +218,10 @@ async function waitStatus(page, expected) {
       assert.equal(await page.locator('#xslt-editor-card').isVisible(), false);
       assert.equal(await page.locator('#koha-main-editor-card').isVisible(), true);
       assert.equal(await page.locator('#koha-templates-editor-card').isVisible(), true);
+      for (const id of ['koha-main-editor', 'koha-templates-editor']) {
+        await page.locator(`#${id} .syntax-tag`).filter({ hasText: 'xsl:stylesheet' }).first().hover();
+        await page.waitForFunction(() => document.querySelector('.xslt-help-tooltip a')?.getAttribute('href')?.endsWith('/Element/stylesheet'));
+      }
       assert.equal(await page.locator('#source-editors').evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length), 3);
       const editorTops = await page.locator('#source-editors').evaluate(element =>
         ['#xml-editor', '#koha-main-editor', '#koha-templates-editor'].map(selector =>
