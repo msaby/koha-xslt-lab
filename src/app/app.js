@@ -68,15 +68,20 @@ const workspace = document.querySelector("#workspace");
 const editorPanel = document.querySelector("#editor-panel");
 const resultPanel = document.querySelector("#result-panel");
 const workspaceViewButtons = [...document.querySelectorAll("[data-workspace-view]")];
+const setWorkspaceView = (view) => {
+  editorPanel.hidden = view === "result";
+  resultPanel.hidden = view === "editor";
+  workspace.classList.toggle("is-single-panel", view !== "both");
+  for (const candidate of workspaceViewButtons) {
+    const isActive = candidate.dataset.workspaceView === view;
+    candidate.setAttribute("aria-pressed", String(isActive));
+    candidate.hidden = isActive;
+  }
+};
+setWorkspaceView(workspaceViewButtons.find(button => button.getAttribute("aria-pressed") === "true")?.dataset.workspaceView ?? "both");
 for (const button of workspaceViewButtons) {
   button.addEventListener("click", () => {
-    const view = button.dataset.workspaceView;
-    editorPanel.hidden = view === "result";
-    resultPanel.hidden = view === "editor";
-    workspace.classList.toggle("is-single-panel", view !== "both");
-    for (const candidate of workspaceViewButtons) {
-      candidate.setAttribute("aria-pressed", String(candidate === button));
-    }
+    setWorkspaceView(button.dataset.workspaceView);
   });
 }
 const chooseFreeModeButton = document.querySelector("#choose-free-mode");
